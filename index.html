@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Menu de Terror + Portfólio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* ===================== VARIÁVEIS DE TEMA ===================== */
+    :root{
+      --bg-color: #000000;
+      --text-color: #e6e6e6;      /* PB fantasma */
+      --btn-border: #e6e6e6;
+      --btn-hover-bg: #e6e6e6;
+      --btn-hover-text: #000000;
+      --glitch-color: #d9d9d9;    /* brilho “frio” no PB */
+      --accent: crimson;          /* acentos sanguíneos */
+    }
+
+    /* ===================== RESET / BASE ===================== */
+    *{ box-sizing: border-box }
+    html, body{
+      margin:0; padding:0; height:100%;
+      font-family: "Courier New", monospace;
+      background: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color .5s, color .5s;
+    }
+    body{
+      overflow:hidden; position:relative;
+    }
+
+    /* TV velha (chuvisco) – sempre ativo */
+    body::before{
+      content:"";
+      position:fixed; inset:0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255,0,0,0.045) 0px,
+        rgba(255,0,0,0.045) 2px,
+        transparent 3px,
+        transparent 4px
+      );
+      animation: static .2s infinite;
+      pointer-events:none;
+      mix-blend-mode: normal;
+    }
+    @keyframes static{
+      0%{ transform: translate(0,0) }
+      20%{ transform: translate(-2px,1px) }
+      40%{ transform: translate(2px,-1px) }
+      60%{ transform: translate(-1px,2px) }
+      80%{ transform: translate(1px,-2px) }
+      100%{ transform: translate(0,0) }
+    }
+
+    /* ===================== TELAS / TRANSIÇÕES ===================== */
+    .tela{
+      position:fixed; inset:0;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      text-align:center; padding:24px;
+      opacity:1; transition: opacity 1s ease;
+      background: transparent;
+    }
+    .hidden{ opacity:0; pointer-events:none }
+
+    /* ===================== MENU ===================== */
+    #menu h2{
+      font-size:1.25rem; margin:0 0 12px 0;
+      text-shadow: 0 0 8px var(--accent);
+      animation: piscar 4s infinite;
+    }
+    #menu h1{
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      margin: 0 0 36px 0;
+      color: var(--accent);
+      letter-spacing: 3px; text-transform: uppercase;
+      animation: glitch 1.5s infinite;
+    }
+    .btn{
+      width: 240px; padding: 14px 18px; margin: 8px 0;
+      border:2px solid var(--btn-border);
+      background: transparent; color: var(--text-color);
+      font-size:1.1rem; border-radius:8px; cursor:pointer;
+      transition:.25s;
+    }
+    .btn:hover{
+      background: var(--btn-hover-bg);
+      color: var(--btn-hover-text);
+      box-shadow: 0 0 24px var(--accent), 0 0 40px #7a0000;
+    }
+    .creditos{
+      margin-top:28px; color: var(--accent);
+      font-size:1.05rem;
+      animation: piscar 3s infinite, tremer 2.2s infinite;
+    }
+
+    @keyframes piscar{ 0%,100%{opacity:1} 50%{opacity:.42} }
+    @keyframes tremer{
+      0%,100%{ transform: translateX(0) }
+      25%{ transform: translateX(-2px) }
+      50%{ transform: translateX(2px) }
+      75%{ transform: translateX(-1px) }
+    }
+    @keyframes glitch{
+      0%  { text-shadow: 2px 2px var(--glitch-color), -2px -2px #ffffff }
+      20% { text-shadow: -2px -2px var(--glitch-color), 2px 2px #ffffff }
+      40% { text-shadow: 2px -2px var(--glitch-color), -2px 2px #ffffff }
+      60% { text-shadow: -2px 2px #ffffff,  2px -2px var(--glitch-color) }
+      80% { text-shadow: 2px 2px var(--glitch-color), -2px -2px #ffffff }
+      100%{ text-shadow: 0 0 14px var(--glitch-color), 0 0 28px #7a0000 }
+    }
+
+    /* ===================== MODAL CONFIG ===================== */
+    #configModal{
+      position:fixed; inset:0; display:none;
+      align-items:center; justify-content:center; flex-direction:column;
+      background: rgba(0,0,0,.95); z-index:5; color:#fff;
+      animation: fadeIn .4s ease;
+      padding:24px;
+    }
+    @keyframes fadeIn{ from{opacity:0} to{opacity:1} }
+    #configModal h3{
+      color: var(--accent);
+      text-shadow: 0 0 14px #ff1a1a;
+      margin:0 0 18px 0;
+      letter-spacing:1px;
+    }
+    #configModal .btn{ width:260px }
+
+    /* ===================== TELA INTERMEDIÁRIA (LORE/JUMPSCARE) ===================== */
+    #lore{
+      background: radial-gradient(ellipse at center, rgba(139,0,0,.18), transparent 60%);
+    }
+    #lore .aviso{
+      font-size: clamp(1.2rem, 2.4vw, 1.6rem);
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent), 0 0 22px #4a0000;
+      animation: glitch 1.2s infinite;
+      max-width: 800px; line-height:1.5;
+    }
+    #lore .continuar{
+      margin-top:28px;
+    }
+    #lore .sub{
+      margin-top:14px; font-size:.95rem; opacity:.75;
+      animation: piscar 5s infinite;
+    }
+
+    /* ===================== PORTFÓLIO HORRIPILANTE ===================== */
+    #portfolio{
+      animation: bgPulse 2.6s infinite; /* fundo pulsando vermelho/preto */
+    }
+    @keyframes bgPulse{
+      0%,100%{ background-color:#000 }
+      50% { background-color:#2b0000 }
+    }
+    .headline{
+      font-size: clamp(2rem,4.5vw,3.2rem);
+      color: var(--accent);
+      letter-spacing:2px; text-transform: uppercase;
+      margin: 0 0 10px 0;
+      animation: glitch 1.4s infinite;
+      text-shadow: 0 0 14px var(--accent), 0 0 28px #7a0000;
+    }
+    .russo{
+      margin-top:12px;
+      font-size: clamp(1.1rem,2.2vw,1.5rem);
+      font-weight:bold; color: var(--accent);
+      position:relative;
+      animation: tremorLento 2.8s infinite;
+    }
+    .russo::before, .russo::after{
+      content: attr(data-text);
+      position:absolute; left:0; top:0;
+      width:100%; pointer-events:none; opacity:.5;
+    }
+    .russo::before{ transform: translate(1px,-1px); color:#0ff }
+    .russo::after { transform: translate(-1px,1px); color:#f0f }
+
+    @keyframes tremorLento{
+      0%,100%{ transform: translate(0,0) }
+      33%{ transform: translate(-1px,1px) }
+      66%{ transform: translate(1px,-1px) }
+    }
+
+    .caveiras{
+      margin-top:28px; font-size:2rem; letter-spacing:14px;
+      animation: caveiraVibe .25s infinite;
+    }
+    @keyframes caveiraVibe{
+      0%{ transform: translate(0,0) }
+      25%{ transform: translate(-2px,2px) }
+      50%{ transform: translate(2px,-2px) }
+      75%{ transform: translate(-2px,-2px) }
+      100%{ transform: translate(0,0) }
+    }
+
+    .texto{
+      max-width:900px; margin-top:18px;
+      color: #ddd; line-height:1.7; opacity:.9;
+      animation: piscar 6s infinite;
+    }
+
+    .footer{
+      margin-top: 24px;
+      color:#a1a1a1; font-size:.95rem;
+      animation: tremer 3s infinite, piscar 4.5s infinite;
+    }
+
+    /* ===================== RESPONSIVIDADE ===================== */
+    @media (max-width:480px){
+      .btn{ width: 90vw; max-width: 360px }
+      .caveiras{ font-size: 1.6rem; letter-spacing:10px }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== TELA 1: MENU ========== -->
+  <section id="menu" class="tela">
+    <h2>Seja bem-vindo ao meu trabalho.</h2>
+    <h1>☠️ Bem-vindo ☠️</h1>
+    <button class="btn" onclick="abrirLore()">Entrar</button>
+    <button class="btn" onclick="abrirConfig()">Configurações</button>
+    <div class="creditos">Credits: ☠️ TayllorDEV ☠️</div>
+  </section>
+
+  <!-- ========== MODAL CONFIGURAÇÕES ========== -->
+  <div id="configModal">
+    <h3>⚙️ Configurações</h3>
+    <button class="btn" onclick="temaPB()">Tema Preto & Branco (sombrio)</button>
+    <button class="btn" onclick="temaRP()">Tema Vermelho & Preto (sanguíneo)</button>
+    <button class="btn" onclick="fecharConfig()">Fechar</button>
+  </div>
+
+  <!-- ========== TELA 2: INTERMEDIÁRIA / TERROR ========== -->
+  <section id="lore" class="tela hidden">
+    <div class="aviso">⚠️ Você não deveria ter clicado aqui…</div>
+    <div class="sub">Algumas portas, quando abertas, não fecham mais.</div>
+    <button class="btn continuar" onclick="abrirPortfolio()">Continuar</button>
+  </section>
+
+  <!-- ========== TELA 3: “PORTFÓLIO” HORRIPILANTE ========== -->
+  <section id="portfolio" class="tela hidden">
+    <div class="headline">Você rodou, irmão…</div>
+
+    <div class="caveiras">☠️ ☠️ ☠️ ☠️</div>
+
+    <div class="russo" data-text="Платите за свои ошибки!">Платите за свои ошибки!</div>
+    <div class="russo" data-text="Ты не должен был нажимать.">Ты не должен был нажимать.</div>
+    <div class="russo" data-text="Заплати кровью за знание.">Заплати кровью за знание.</div>
+
+    <p class="texto">
+      Bem-vindo às profundezas do meu portfólio. Aqui, cada projeto tem uma história —
+      algumas escritas em código, outras escritas em cicatrizes. Olhe bem… certas coisas
+      piscam quando você encaram de volta.
+    </p>
+
+    <div class="footer">© TayllorDEV — Onde a curiosidade encontra o abismo.</div>
+
+    <!-- LINK ESPECIAL (temática sanguínea + glitch) -->
+    <div style="margin-top:34px; text-align:center;">
+      <p style="color:crimson; font-size:1.1rem; margin:0 0 8px 0;
+                animation: piscar 3s infinite, tremer 2.5s infinite; text-shadow:0 0 10px #7a0000;">
+        Já que está aqui... assista!
+      </p>
+      <a href="https://youtu.be/Rrj59GXevSI?si=9_l4qYkhVm_pMV1p" target="_blank"
+         style="color:#ff1a1a; font-weight:bold; font-size:1.06rem; text-decoration:none;
+                animation: glitch 1.8s infinite, piscar 2.5s infinite; text-shadow:0 0 12px #7a0000;">
+        ▶️ Clique aqui para assistir
+      </a>
+    </div>
+  </section>
+
+  <script>
+    // ---------- Transições com fade ----------
+    function trocarTela(idEsconder, idMostrar){
+      const a = document.getElementById(idEsconder);
+      const b = document.getElementById(idMostrar);
+      a.classList.add('hidden');
+      setTimeout(()=>{
+        a.style.display='none';
+        b.style.display='flex';
+        requestAnimationFrame(()=> b.classList.remove('hidden'));
+      }, 1000); // espera o fade-out de 1s
+    }
+
+    function abrirLore(){ trocarTela('menu','lore'); }
+    function abrirPortfolio(){ trocarTela('lore','portfolio'); }
+
+    // ---------- Modal Config ----------
+    function abrirConfig(){ document.getElementById('configModal').style.display='flex'; }
+    function fecharConfig(){ document.getElementById('configModal').style.display='none'; }
+
+    // ---------- Temas sombrios ----------
+    function temaPB(){
+      document.documentElement.style.setProperty('--bg-color', '#000');
+      document.documentElement.style.setProperty('--text-color', '#e6e6e6');
+      document.documentElement.style.setProperty('--btn-border', '#e6e6e6');
+      document.documentElement.style.setProperty('--btn-hover-bg', '#e6e6e6');
+      document.documentElement.style.setProperty('--btn-hover-text', '#000');
+      document.documentElement.style.setProperty('--glitch-color', '#d9d9d9'); // frio/fantasma
+      document.documentElement.style.setProperty('--accent', 'crimson'); // mantém aura sanguínea
+    }
+
+    function temaRP(){
+      document.documentElement.style.setProperty('--bg-color', '#000');
+      document.documentElement.style.setProperty('--text-color', 'crimson');
+      document.documentElement.style.setProperty('--btn-border', 'crimson');
+      document.documentElement.style.setProperty('--btn-hover-bg', 'crimson');
+      document.documentElement.style.setProperty('--btn-hover-text', '#000');
+      document.documentElement.style.setProperty('--glitch-color', 'crimson'); // sangue
+      document.documentElement.style.setProperty('--accent', 'crimson');
+    }
+
+    // Tema padrão ao carregar (PB sombrio)
+    temaPB();
+  </script>
+</body>
+</html>
